@@ -1,3 +1,6 @@
+# LUMA - Learning Universal Media Academy
+Luma es una app web pensada para ofrecer recursos multimedia pensada para facilitar la obtenciòn de conocimientos.
+
 # Nuxt Minimal Starter
 
 Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.

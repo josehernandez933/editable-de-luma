@@ -20,8 +20,16 @@ export default defineEventHandler( (event)=>{
             thumbnail: "img_lecc_3",
             rate: 0,
             category: "Educativo"       
-        }
+        },
         
+        {
+            id: 4,
+            title: "Quiz 4",
+            thumbnail: "img_lecc_4",
+            rate: 0,
+            category: "Educativo"
+
+        }
     ]
     return Quiz;
 }) 
