@@ -1,33 +1,24 @@
-//cambiar a ts//
-import { defineStore } from 'pinia'
-
-// Videos/Cursos disponibles
-//esta info para el server
-interface Video {
-    id: number;
-    title: string;
-    thumbnail: string;
-    path: string;
-    rate: number;
-    duration: number;
-    instructor: string;
-    category: string;
-  }
-
-interface Quiz {
-  id: number;
-  title: string;
-  thumbnail: string;
-  rate: number;
-  category: string;
-}
+import { defineStore } from 'pinia';
 
 export const useUserStore = defineStore('user', {
   state: () => ({
-    // Estado del usuario
-    videos: [] as Video[],
-    currentVideo: null as Video | null,
-    quizes: [] as Quiz[],
-    currentQuiz: null as Quiz | null,
-  }),  
-})
+    isAuthenticated: false,
+    currentUser: null,
+    view: 'home',
+  }),
+  actions: {
+    login(user) {
+      this.isAuthenticated = true;
+      this.currentUser = user;
+      this.view = 'dashboard';
+    },
+    logout() {
+      this.isAuthenticated = false;
+      this.currentUser = null;
+      this.view = 'home';
+    },
+    setView(view) {
+      this.view = view;
+    },
+  },
+});
