@@ -49,6 +49,31 @@
         />
       </div>
 
+      <!-- Password -->
+      <div>
+        <label class="input-label">Contraseña</label>
+        <input 
+          v-model="password"
+          type="password" 
+          class="input-field"
+          placeholder="Mínimo 8 caracteres"
+          required
+          minlength="8"
+        />
+      </div>
+
+      <!-- Confirm Password -->
+      <div>
+        <label class="input-label">Confirmar Contraseña</label>
+        <input 
+          v-model="confirmPassword"
+          type="password" 
+          class="input-field"
+          placeholder="Repite tu contraseña"
+          required
+        />
+      </div>
+
       <!-- Loading/Error messages -->
       <div v-if="loading" class="message-box loading">
         <div class="spinner"></div>
@@ -83,8 +108,8 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
-import { useUserStore } from '../stores/user'
+import { ref, watch } from 'vue'
+import { useUserStore } from '../stores/profiles'
 
 const userStore = useUserStore()
 
@@ -93,6 +118,8 @@ const firstName = ref('')
 const lastName = ref('')
 const email = ref('')
 const phone = ref('')
+const password = ref('')
+const confirmPassword = ref('')
 
 const loading = ref(false)
 const errorMessage = ref('')
@@ -108,6 +135,18 @@ watch([firstName, lastName, email, phone], () => {
 })
 
 const handleSubmit = async () => {
+  // Validar que las contraseñas coincidan
+  if (password.value !== confirmPassword.value) {
+    errorMessage.value = 'Las contraseñas no coinciden'
+    return
+  }
+
+  // Validar longitud mínima
+  if (password.value.length < 8) {
+    errorMessage.value = 'La contraseña debe tener al menos 8 caracteres'
+    return
+  }
+
   loading.value = true
   errorMessage.value = ''
 
@@ -116,7 +155,8 @@ const handleSubmit = async () => {
       firstName: firstName.value,
       lastName: lastName.value,
       email: email.value,
-      phone: phone.value
+      phone: phone.value,
+      password: password.value
     })
 
     if (!result.success) {
@@ -254,8 +294,6 @@ const goBack = () => {
   animation: spin 0.8s linear infinite;
 }
 
-</style>
-
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -296,3 +334,4 @@ const goBack = () => {
 .pt-4 {
   padding-top: 1rem;
 }
+</style>
