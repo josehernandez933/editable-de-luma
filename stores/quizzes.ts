@@ -6,6 +6,7 @@ interface Quiz {
   thumbnail: string;
   rate: number;
   category: string;
+  educaplayUrl: string;
 }
 
 export const useQuizzesStore = defineStore('quizzes', {

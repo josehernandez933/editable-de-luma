@@ -30,6 +30,13 @@
         @quiz-clicked="handleQuizClick"
       />
     </div>
+
+    <!-- Modal para mostrar el quiz -->
+    <QuizModal 
+      :is-open="isModalOpen" 
+      :quiz="selectedQuiz"
+      @close="closeModal"
+    />
   </div>
 </template>
 
@@ -37,12 +44,17 @@
 import { ref, onMounted, computed } from 'vue'
 import { useQuizzesStore } from '../stores/quizzes'
 import QuizCard from './QuizCard.vue'
+import QuizModal from './QuizModal.vue'
 
 const quizzesStore = useQuizzesStore()
 const loading = ref(true)
 
 // v-model para búsqueda
 const searchQuery = ref('')
+
+// Estado del modal
+const isModalOpen = ref(false)
+const selectedQuiz = ref(null)
 
 const quizzes = computed(() => quizzesStore.quizzes)
 
@@ -59,11 +71,17 @@ const filteredQuizzes = computed(() => {
 // Manejadores de eventos emitidos por QuizCard
 const handleStartQuiz = (quiz) => {
   console.log('Iniciando quiz:', quiz)
-  alert(`Iniciando quiz: ${quiz.title}`)
+  selectedQuiz.value = quiz
+  isModalOpen.value = true
 }
 
 const handleQuizClick = (quizId) => {
   console.log('Quiz clickeado:', quizId)
+}
+
+const closeModal = () => {
+  isModalOpen.value = false
+  selectedQuiz.value = null
 }
 
 onMounted(async () => {
