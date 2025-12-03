@@ -36,7 +36,10 @@
 
       <!-- Videos Section -->
       <div v-if="currentSection === 'videos'" class="section-content">
-        <DashboardVideos />
+        <DashboardVideos 
+          :video-to-play="videoToPlay"
+          @clear-video-to-play="videoToPlay = null"
+        />
       </div>
 
       <!-- Quizzes Section -->
@@ -44,9 +47,9 @@
         <DashboardQuizzes />
       </div>
 
-      <!-- Courses Section -->
+      <!-- Courses Section (Ahora actúa como catálogo alternativo) -->
       <div v-if="currentSection === 'courses'" class="section-content">
-        <DashboardCourses />
+        <DashboardCourses @navigate-to-video="handleNavigateToVideo" />
       </div>
 
       <!-- Profile Section -->
@@ -68,6 +71,12 @@ import DashboardProfile from './DashboardProfile.vue'
 
 const userStore = useUserStore()
 const currentSection = ref('home')
+const videoToPlay = ref(null)
+
+const handleNavigateToVideo = (video) => {
+  videoToPlay.value = video
+  currentSection.value = 'videos'
+}
 
 const menuItems = [
   { id: 'home', label: 'Inicio', icon: '🏠' },

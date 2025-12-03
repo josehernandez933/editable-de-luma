@@ -1,7 +1,10 @@
 <template>
   <div class="video-card" @click="handleClick">
     <div class="video-thumbnail">
-      <div class="play-button">▶</div>
+      <img :src="video.thumbnail" :alt="video.title" class="thumbnail-image" />
+      <div class="play-overlay">
+        <div class="play-button">▶</div>
+      </div>
       <span class="video-duration">{{ video.duration }} min</span>
     </div>
     
@@ -68,11 +71,40 @@ const handleWatch = () => {
 
 .video-thumbnail {
   height: 180px;
-  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
+  overflow: hidden;
+  background: #000;
+}
+
+.thumbnail-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.video-card:hover .thumbnail-image {
+  transform: scale(1.05);
+}
+
+.play-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.video-card:hover .play-overlay {
+  background: rgba(0, 0, 0, 0.5);
 }
 
 .play-button {
@@ -86,6 +118,7 @@ const handleWatch = () => {
   font-size: 1.5rem;
   color: #7c3aed;
   transition: all 0.3s ease;
+  z-index: 2;
 }
 
 .video-card:hover .play-button {

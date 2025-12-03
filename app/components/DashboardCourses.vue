@@ -1,8 +1,8 @@
 <template>
   <div class="courses-section">
     <div class="section-header">
-      <h1 class="page-title">Cursos Disponibles</h1>
-      <p class="page-subtitle">Explora y aprende a tu ritmo</p>
+      <h1 class="page-title">Videos Educativos</h1>
+      <p class="page-subtitle">Explora nuestro catálogo completo de videos</p>
     </div>
 
     <!-- Filtros con v-model -->
@@ -13,11 +13,11 @@
         placeholder="Buscar cursos..."
         class="search-input"
       />
-      <select v-model="selectedLevel" class="level-select">
-        <option value="">Todos los niveles</option>
-        <option value="Principiante">Principiante</option>
-        <option value="Intermedio">Intermedio</option>
-        <option value="Avanzado">Avanzado</option>
+      <select v-model="selectedCategory" class="category-select">
+        <option value="">Todas las categorías</option>
+        <option value="Programación">Programación</option>
+        <option value="Diseño">Diseño</option>
+        <option value="Ciencias">Ciencias</option>
       </select>
     </div>
 
@@ -27,13 +27,13 @@
     </div>
 
     <div v-else class="courses-grid">
-      <!-- Usando CourseCard con props y @emit -->
-      <CourseCard 
-        v-for="course in filteredCourses" 
-        :key="course.id"
-        :course="course"
-        @enroll-course="handleEnrollCourse"
-        @course-clicked="handleCourseClick"
+      <!-- Usando VideoCard con props y @emit -->
+      <VideoCard 
+        v-for="video in filteredVideos" 
+        :key="video.id"
+        :video="video"
+        @play-video="handleVideoSelect"
+        @video-clicked="handleVideoSelect"
       />
     </div>
   </div>
@@ -41,49 +41,54 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { useCoursesStore } from '../stores/courses'
-import CourseCard from './CourseCard.vue'
+import { useVideosStore } from '../stores/videos'
+import VideoCard from './VideoCard.vue'
 
-const coursesStore = useCoursesStore()
+const videosStore = useVideosStore()
 const loading = ref(true)
+
+const emit = defineEmits(['navigate-to-video'])
 
 // v-model para filtros
 const searchQuery = ref('')
-const selectedLevel = ref('')
+const selectedCategory = ref('')
 
-const courses = computed(() => coursesStore.courses)
+const videos = computed(() => videosStore.videos)
 
 // Computed para filtrar cursos
-const filteredCourses = computed(() => {
-  let result = courses.value
+// Computed para filtrar videos
+const filteredVideos = computed(() => {
+  let result = videos.value
 
   if (searchQuery.value) {
-    result = result.filter(c => 
-      c.title.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-      c.description.toLowerCase().includes(searchQuery.value.toLowerCase())
+    result = result.filter(v => 
+      v.title.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+      v.instructor.toLowerCase().includes(searchQuery.value.toLowerCase())
     )
   }
 
-  if (selectedLevel.value) {
-    result = result.filter(c => c.level === selectedLevel.value)
+  if (selectedCategory.value) {
+    result = result.filter(v => v.category === selectedCategory.value)
   }
 
   return result
 })
 
-// Manejadores de eventos emitidos por CourseCard
-const handleEnrollCourse = (course) => {
-  console.log('Inscribiendo en curso:', course)
-  alert(`Te has inscrito en: ${course.title}`)
-}
-
-const handleCourseClick = (courseId) => {
-  console.log('Curso clickeado:', courseId)
+// Manejadores de eventos
+const handleVideoSelect = (video) => {
+  // Si recibimos solo el ID (desde click en tarjeta), buscamos el objeto completo
+  let videoObj = video
+  if (typeof video === 'number') {
+    videoObj = videos.value.find(v => v.id === video)
+  }
+  
+  console.log('Navegando a video:', videoObj)
+  emit('navigate-to-video', videoObj)
 }
 
 onMounted(async () => {
   loading.value = true
-  await coursesStore.fetchCourses()
+  await videosStore.fetchVideos()
   loading.value = false
 })
 </script>

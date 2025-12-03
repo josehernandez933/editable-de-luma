@@ -1,15 +1,16 @@
 import { defineStore } from 'pinia'
 
 interface Video {
-    id: number;
-    title: string;
-    thumbnail: string;
-    path: string;
-    rate: number;
-    duration: number;
-    instructor: string;
-    category: string;
-  }
+  id: number;
+  title: string;
+  thumbnail: string;
+  youtubeId: string;
+  youtubeUrl: string;
+  rate: number;
+  duration: number;
+  instructor: string;
+  category: string;
+}
 
 export const useVideosStore = defineStore('videos', {
   state: () => ({

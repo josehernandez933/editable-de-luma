@@ -15,9 +15,9 @@
       />
       <select v-model="selectedCategory" class="category-select">
         <option value="">Todas las categorías</option>
-        <option value="Educativo">Educativo</option>
-        <option value="Frontend">Frontend</option>
-        <option value="Backend">Backend</option>
+        <option value="Programación">Programación</option>
+        <option value="Diseño">Diseño</option>
+        <option value="Ciencias">Ciencias</option>
       </select>
     </div>
 
@@ -40,13 +40,30 @@
     <div v-if="!loading && filteredVideos.length === 0" class="empty-state">
       <p>No se encontraron videos</p>
     </div>
+
+    <!-- Modal de reproducción de video -->
+    <VideoPlayerModal 
+      :is-open="isModalOpen" 
+      :video="selectedVideo" 
+      @close="closeVideoModal"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useVideosStore } from '../stores/videos'
 import VideoCard from './VideoCard.vue'
+import VideoPlayerModal from './VideoPlayerModal.vue'
+
+const props = defineProps({
+  videoToPlay: {
+    type: Object,
+    default: null
+  }
+})
+
+const emit = defineEmits(['clear-video-to-play'])
 
 const videosStore = useVideosStore()
 const loading = ref(true)
@@ -54,6 +71,10 @@ const loading = ref(true)
 // v-model para filtros
 const searchQuery = ref('')
 const selectedCategory = ref('')
+
+// Estado del modal
+const isModalOpen = ref(false)
+const selectedVideo = ref(null)
 
 const videos = computed(() => videosStore.videos)
 
@@ -77,13 +98,28 @@ const filteredVideos = computed(() => {
 
 // Manejadores de eventos emitidos por VideoCard
 const handlePlayVideo = (video) => {
-  console.log('Reproduciendo video:', video)
-  alert(`Reproduciendo: ${video.title}`)
+  selectedVideo.value = video
+  isModalOpen.value = true
 }
 
 const handleVideoClick = (videoId) => {
   console.log('Video clickeado:', videoId)
 }
+
+const closeVideoModal = () => {
+  isModalOpen.value = false
+  selectedVideo.value = null
+  emit('clear-video-to-play')
+}
+
+// Watch para abrir video automáticamente si viene de otra sección
+watch(() => props.videoToPlay, (newVideo) => {
+  if (newVideo) {
+    console.log('Abriendo video automáticamente:', newVideo.title)
+    selectedVideo.value = newVideo
+    isModalOpen.value = true
+  }
+}, { immediate: true })
 
 onMounted(async () => {
   loading.value = true

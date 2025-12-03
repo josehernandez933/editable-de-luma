@@ -44,9 +44,12 @@
     <section class="content-section">
       <h2 class="section-title">Videos Recientes</h2>
       <div class="cards-grid">
-        <div v-for="video in recentVideos" :key="video.id" class="content-card">
+        <div v-for="video in recentVideos" :key="video.id" class="content-card" @click="handlePlayVideo(video)">
           <div class="card-thumbnail">
-            <div class="play-icon">▶</div>
+            <img :src="video.thumbnail" :alt="video.title" class="thumbnail-image" />
+            <div class="play-overlay">
+              <div class="play-icon">▶</div>
+            </div>
           </div>
           <div class="card-body">
             <h3 class="card-title">{{ video.title }}</h3>
@@ -56,23 +59,12 @@
       </div>
     </section>
 
-    <!-- Featured Courses -->
-    <section class="content-section">
-      <h2 class="section-title">Cursos Destacados</h2>
-      <div class="cards-grid">
-        <div v-for="course in featuredCourses" :key="course.id" class="content-card">
-          <div class="card-thumbnail course-thumb">
-            <span class="course-level">{{ course.level }}</span>
-          </div>
-          <div class="card-body">
-            <h3 class="card-title">{{ course.title }}</h3>
-            <div class="course-rating">
-              ⭐ {{ course.rating }} • {{ course.students }} estudiantes
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <!-- Modal de reproducción de video -->
+    <VideoPlayerModal 
+      :is-open="isModalOpen" 
+      :video="selectedVideo" 
+      @close="closeVideoModal"
+    />
   </div>
 </template>
 
@@ -80,13 +72,16 @@
 import { ref, computed, onMounted } from 'vue'
 import { useUserStore } from '../stores/profiles'
 import { useVideosStore } from '../stores/videos'
-import { useCoursesStore } from '../stores/courses'
 import { useQuizzesStore } from '../stores/quizzes'
+import VideoPlayerModal from './VideoPlayerModal.vue'
 
 const userStore = useUserStore()
 const videosStore = useVideosStore()
-const coursesStore = useCoursesStore()
 const quizzesStore = useQuizzesStore()
+
+// Estado del modal
+const isModalOpen = ref(false)
+const selectedVideo = ref(null)
 
 const userName = computed(() => {
   if (userStore.currentUser) {
@@ -96,16 +91,25 @@ const userName = computed(() => {
 })
 
 const videosCount = computed(() => videosStore.videos.length)
-const coursesCount = computed(() => coursesStore.courses.length)
+const coursesCount = computed(() => videosStore.videos.length) // Ahora cursos = videos
 const quizzesCount = computed(() => quizzesStore.quizzes.length)
 const completedCount = ref(0)
 
 const recentVideos = computed(() => videosStore.videos.slice(0, 3))
-const featuredCourses = computed(() => coursesStore.courses.slice(0, 3))
+
+// Manejador para reproducir video
+const handlePlayVideo = (video) => {
+  selectedVideo.value = video
+  isModalOpen.value = true
+}
+
+const closeVideoModal = () => {
+  isModalOpen.value = false
+  selectedVideo.value = null
+}
 
 onMounted(async () => {
   await videosStore.fetchVideos()
-  await coursesStore.fetchCourses()
   await quizzesStore.fetchQuizzes()
 })
 </script>
@@ -221,11 +225,40 @@ onMounted(async () => {
 
 .card-thumbnail {
   height: 180px;
-  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
+  overflow: hidden;
+  background: #000;
+}
+
+.thumbnail-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.content-card:hover .thumbnail-image {
+  transform: scale(1.05);
+}
+
+.play-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.content-card:hover .play-overlay {
+  background: rgba(0, 0, 0, 0.5);
 }
 
 .play-icon {
@@ -238,22 +271,13 @@ onMounted(async () => {
   justify-content: center;
   font-size: 1.5rem;
   color: #7c3aed;
+  transition: all 0.3s ease;
+  z-index: 2;
 }
 
-.course-thumb {
-  background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
-}
-
-.course-level {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #7c3aed;
+.content-card:hover .play-icon {
+  transform: scale(1.1);
+  background: white;
 }
 
 .card-body {
